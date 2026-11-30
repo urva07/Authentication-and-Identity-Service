@@ -1,5 +1,8 @@
 const logger = require('#src/utils/logger.js');
-const { mailQueue, queueName } = require('./mailQueue');
+const { 
+    mailQueue, 
+    queueName 
+} = require('./mailQueue');
 const {
     EMAIL_TEMPLATES
 } = require('#src/constants/index.js');

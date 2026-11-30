@@ -1,3 +1,4 @@
+require('./monitoring');
 const app = require('./app');
 const healthApp = require('./healthApp');
 const config = require('./config/config');

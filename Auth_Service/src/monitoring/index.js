@@ -5,5 +5,6 @@ const requestMetricsRecorderCreator = require('./recordRequestMetrics');
 
 module.exports = {
     recordRequestMetrics: requestMetricsRecorderCreator({ requestCount, failedRequestCount, requestDuration }),
-    createQueryLogger: createSequelizeLogger(dbQueryDuration)
+    createQueryLogger: createSequelizeLogger(dbQueryDuration),
+    tracing: require('./tracing')
 }

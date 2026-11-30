@@ -17,6 +17,7 @@ const { recordRequestMetrics, createQueryLogger } = require('#src/monitoring/ind
 | `recordRequestMetrics.js` | Factory for the per-request recorder. |
 | `sequelizeLogger.js` | Factory for the per-query Sequelize `logging` callback. |
 | `index.js` | Wires the metrics into the two helpers and exports `recordRequestMetrics` and `createQueryLogger`. |
+| `tracing.js` | Configures optional OpenTelemetry auto-instrumentation and OTLP trace export. |
 
 ## Metrics
 
@@ -49,9 +50,18 @@ export it, and inject it into the code that records it through `index.js`.
 `GET /metrics` is served by the health application (`HEALTH_APP_PORT`, default
 `3001`), in the Prometheus text format. It is not exposed on the main
 application port. In `docker-compose.yml`, Prometheus
-(`conf/monitoring/prometheus.yml`) scrapes `app:3001/metrics` every 10 seconds
-and is available on port `9090`; Grafana is on port `3002`. Loki and Alloy
-(`conf/monitoring/alloy-config.alloy`) collect container logs.
+(`conf/monitoring/prometheus.yml`) scrapes `auth_service:3001/metrics` every
+7 seconds and is available on port `9090`; Grafana is on port `3002`. Loki and
+Alloy (`conf/monitoring/alloy-config.alloy`) collect container logs.
+
+## Tracing
+
+The authentication service uses OpenTelemetry auto-instrumentation. Set
+`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to `http://alloy:4317` in the service
+environment to export traces over OTLP gRPC. Alloy batches and forwards traces
+to Tempo, whose HTTP API is available at `localhost:3200`. If the variable is
+unset, traces are not exported. Grafana data sources and dashboards are not
+provisioned automatically.
 
 ## Cardinality warning
 

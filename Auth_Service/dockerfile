@@ -9,7 +9,6 @@ RUN npm ci
 COPY --chown=node:node .sequelizerc ./
 COPY --chown=node:node migrations ./migrations
 COPY --chown=node:node seeds ./seeds
-COPY --chown=node:node scripts ./scripts
 COPY --chown=node:node src/constants ./src/constants
 COPY --chown=node:node src/errors ./src/errors
 COPY --chown=node:node src/config ./src/config

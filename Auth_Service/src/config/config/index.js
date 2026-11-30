@@ -6,5 +6,7 @@ module.exports = {
     database: require('./database'),
     services: require('./services'),
     email: require('./email'),
-    shutdown: require('./shutdown')
+    shutdown: require('./shutdown'),
+    monitoring: require('./monitoring'),
+    messaging: require('./messaging')
 }

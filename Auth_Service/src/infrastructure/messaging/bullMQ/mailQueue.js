@@ -1,5 +1,4 @@
 const { Queue } = require('bullmq');
-const logger = require('#src/utils/logger.js');
 const { 
     dbs: { 
         redis: {
@@ -7,6 +6,7 @@ const {
         }
     } 
 } = require('#src/infrastructure/database/index.js');
+const config = require('#src/config/config/index.js');
 
 
 const parseNonNegativeInteger = (value, fallback) => {
@@ -15,26 +15,22 @@ const parseNonNegativeInteger = (value, fallback) => {
     return Number(value);
 };
 
-const queueName = process.env.MAIL_QUEUE_NAME || 'mail';
+const queueName = config.messaging.bullMQ.mailQueueName || 'mail';
 
 const mailQueue = new Queue(queueName, {
     connection: redisBullMQClient,
     defaultJobOptions: {
-        attempts: process.env.MAIL_JOB_ATTEMPTS === undefined
-            ? 3
-            : Number(process.env.MAIL_JOB_ATTEMPTS),
+        attempts: config.messaging.bullMQ.mailJobAttempts,
         backoff: {
-            type: process.env.MAIL_JOB_BACKOFF_TYPE || 'exponential',
-            delay: process.env.MAIL_JOB_BACKOFF_DELAY_MS === undefined
-                ? 1000
-                : Number(process.env.MAIL_JOB_BACKOFF_DELAY_MS)
+            type: config.messaging.bullMQ.mailJobBackoffType,
+            delay: config.messaging.bullMQ.mailJobBackoffDelayMs
         },
         removeOnComplete: parseNonNegativeInteger(
-            process.env.MAIL_REMOVE_ON_COMPLETE,
+            config.messaging.bullMQ.mailRemoveOnComplete,
             100
         ),
         removeOnFail: parseNonNegativeInteger(
-            process.env.MAIL_REMOVE_ON_FAIL,
+            config.messaging.bullMQ.mailRemoveOnFail,
             1000
         )
     }

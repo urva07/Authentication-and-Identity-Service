@@ -49,6 +49,8 @@ flowchart LR
     Metrics --> Grafana[Grafana :3002]
     Auth -. Docker logs .-> Alloy[Alloy :12345]
     Alloy --> Loki[(Loki :3100)]
+    Auth -->|OTLP traces| Alloy
+    Alloy --> Tempo[Tempo :3200]
     Grafana --> Loki
 ```
 
@@ -93,7 +95,8 @@ template, renders HTML and plain text, and sends the message through SMTP.
 | `prometheus` | Metrics collection | `localhost:9090` |
 | `grafana` | Metrics/log visualization | `localhost:3002` |
 | `loki` | Central log storage | `localhost:3100` |
-| `alloy` | Docker log collection | `localhost:12345` |
+| `alloy` | Docker log and OTLP trace collection | `localhost:12345` |
+| `tempo` | Trace storage | `localhost:3200` |
 
 
 ## Repository layout
@@ -339,8 +342,12 @@ The authentication health app exposes:
 | `/ready` | Startup completed and MySQL available |
 | `/metrics` | Prometheus metrics |
 
-Prometheus, Grafana, Loki, and Alloy run from the Compose configuration.
-Grafana dashboards and data sources are not provisioned automatically.
+Prometheus, Grafana, Loki, Alloy, and Tempo run from the Compose configuration.
+Prometheus scrapes the health app; Alloy collects container logs and receives
+OTLP traces from the authentication service before forwarding them to Tempo.
+Set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` in `auth_service/.env` to
+`http://alloy:4317` to enable trace export. If it is unset, traces are not
+exported. Grafana dashboards and data sources are not provisioned automatically.
 
 
 ## Development

@@ -42,7 +42,7 @@ const abortSignalMiddleware = (req, res, next) => {
 
     const timeout = setTimeout(() => {
         if (!controller.signal.aborted) {
-            logger.debug('[abort-signal] External service timeout; aborting request');
+            logger.debug('[abort-signal] External service timeout; aborting external request');
             controller.abort(new ExternalServiceTimeoutError());
         }
         cleanup();

@@ -44,3 +44,63 @@ loki.write "local" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+// 5. Receive OTLP traces from instrumented applications over gRPC.
+otelcol.receiver.otlp "default" {
+  grpc {
+    // Listen on all interfaces so other containers can submit traces.
+    endpoint = "0.0.0.0:4317"
+  }
+
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+// 6. Batch traces to reduce the number of export requests.
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// 7. Export traces to Tempo over its internal OTLP gRPC endpoint.
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+
+    tls {
+      // Communication stays within the local container network.
+      insecure = true
+    }
+  }
+}
+
+// 8. Scrape metrics from Node.js
+prometheus.scrape "node_app" {
+  targets = [
+    {
+      "__address__" = "auth_service:3001",
+      "job"         = "authentication-service",
+    },
+  ]
+
+  metrics_path    = "/metrics"
+  scrape_interval = "7s"
+  scrape_timeout  = "5s"
+
+  forward_to = [
+    prometheus.remote_write.metrics.receiver,
+  ]
+}
+
+// 9. Forward metrics to Prometheus
+prometheus.remote_write "metrics" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

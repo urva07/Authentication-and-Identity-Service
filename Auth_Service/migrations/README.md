@@ -27,3 +27,8 @@ consumption use this table; expired-token cleanup is not yet implemented.
 from `VARCHAR(50)` to `ENUM('google')` to match the model. Run it only after
 confirming every existing `provider` value is `google`; MySQL rejects the
 change otherwise. The unique `unique_idp` index is preserved.
+
+`20261129093336-create-transactional-outbox-table.js` creates the
+`transactional_outbox` table for typed events and their JSON payloads, with
+status and aggregate/event indexes. This migration adds the schema only; it
+does not add an outbox publisher or worker.

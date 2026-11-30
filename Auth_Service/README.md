@@ -121,6 +121,7 @@ All variables are listed in `.env.example`; the full set read by the code is in
 | Email (SMTP) | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_FROM` | `EMAIL_PORT` defaults to `587`. `EMAIL_USER` and `EMAIL_PASSWORD` are an optional pair. |
 | Google OIDC | `OIDC_GOOGLE_CLIENT_ID`, `OIDC_GOOGLE_CLIENT_SECRET`, `OIDC_GOOGLE_CALLBACK_URL`, `OIDC_GOOGLE_SCOPE` | Required only for Google login. |
 | HTTP server | `BODY_SIZE_LIMIT`, `MAX_CONNECTIONS`, `REQ_TIMEOUT_MS`, `REQ_HEADERS_TIMEOUT_MS`, `TOTAL_REQ_RES_CYCLE_TIMEOUT_MS`, `CONNECTION_KEEP_ALIVE_TIMEOUT_MS`, `CONNECTION_INACTIVITY_TIMEOUT_MS` | Connection and request limits. |
+| Tracing | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | Optional OTLP gRPC endpoint for trace export; in Compose, use `http://alloy:4317`. |
 
 Never commit `.env`.
 
@@ -192,8 +193,14 @@ A separate app listens on `HEALTH_APP_PORT` (default `3001`):
 | `GET /ready` | `200` after startup completes and MySQL responds; `503` before startup, during shutdown, or when MySQL is unavailable. |
 | `GET /metrics` | Prometheus metrics (default Node.js metrics and HTTP request counters/durations). |
 
-The Compose Prometheus service uses the root [`prometheus.yml`](./prometheus.yml)
-to scrape this endpoint from the `app:3001` container address every 15 seconds.
+The Compose Prometheus service uses
+[`conf/monitoring/prometheus.yml`](../conf/monitoring/prometheus.yml) to scrape
+this endpoint from `auth_service:3001` every 7 seconds.
+
+OpenTelemetry auto-instrumentation exports traces when
+`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is set. In Compose, Alloy receives traces
+on `alloy:4317` and forwards them to Tempo, available at `localhost:3200`.
+Grafana data sources and dashboards are not provisioned automatically.
 
 ## Project Structure
 
