@@ -3,8 +3,7 @@ const keyGeneratorsKeys = {
     ANONYMOUS_ACCOUNT: 'anonymousAccount',
     TOKEN: 'token',
     QUERY_TOKEN: 'queryToken',
-    USER: 'user',
-
+    USER: 'user'
 }
 
 const authBasePath = {

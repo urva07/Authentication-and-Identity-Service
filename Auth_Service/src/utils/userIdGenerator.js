@@ -7,7 +7,7 @@ function generateUniqueUserId() {
 }
 
 function generateUUID() {
-    return crypto.randomUUID();
+    return crypto.randomUUIDv7();
 }
 
 
