@@ -1,4 +1,4 @@
-require('./monitoring');
+const { tracing } = require('./monitoring');
 const app = require('./app');
 const healthApp = require('./healthApp');
 const config = require('./config/config');
@@ -136,12 +136,13 @@ const shutdown = async (signal) => {
 
     logger.info('Closed all active connections. You may further get logs from the asynchronous close event of the connections.');
 
-    logger.info('Closing database connections');
+    logger.info('Closing database connections and open telemetry');
 
     const closeConnections = [
         () => connections?.mongo?.close(),
         () => connections?.mysql?.close(),
-        () => connections?.redis?.quit()
+        () => connections?.redis?.quit(),
+        () => tracing?.shutdown(),
     ];
 
     const closeResults = await Promise.allSettled(
